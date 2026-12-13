@@ -35,9 +35,16 @@
   </url>
   <url>
     <loc>https://zakirhassan.github.io/blog/</loc>
-    <lastmod>2026-12-12</lastmod>
+    <lastmod>2026-12-13</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://zakirhassan.github.io/blog/building-multi-agent-systems-with-nodejs/</loc>
+    <lastmod>2026-12-13</lastmod>
+    <changefreq>yearly</changefreq>
+    <priority>0.7</priority>
+    <image:image><image:loc>https://zakirhassan.github.io/assets/img/photos/mohd-zakir-hassan-tech-lead.jpg</image:loc></image:image>
   </url>
   <url>
     <loc>https://zakirhassan.github.io/blog/ai-engineer-in-kanpur-learn-agentic-ai/</loc>

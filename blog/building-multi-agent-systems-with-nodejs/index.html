@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Building a Multi-Agent System with Node.js: Orchestrator, Workers and Guardrails | Mohd Zakir Hassan</title>
+<meta name="description" content="Mohd Zakir Hassan, a Tech Lead in Kanpur, shows how to build a multi-agent system with Node.js: an orchestrator, specialist worker agents, shared state, step limits and human approval.">
+<meta name="google-site-verification" content="W5Dvj5WR71hCFtP2NwO2VX_Twq4315577aLUdTAYdC4" />
+<link rel="canonical" href="https://zakirhassan.github.io/blog/building-multi-agent-systems-with-nodejs/">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Building a Multi-Agent System with Node.js: Orchestrator, Workers and Guardrails | Mohd Zakir Hassan">
+<meta property="og:description" content="Mohd Zakir Hassan, a Tech Lead in Kanpur, shows how to build a multi-agent system with Node.js: an orchestrator, specialist worker agents, shared state, step limits and human approval.">
+<meta property="og:url" content="https://zakirhassan.github.io/blog/building-multi-agent-systems-with-nodejs/">
+<meta property="og:image" content="https://zakirhassan.github.io/assets/img/photos/mohd-zakir-hassan-tech-lead.jpg">
+<meta property="og:image:alt" content="Mohd Zakir Hassan, tech lead and AI engineer from Kanpur, in conversation on a sofa">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Building a Multi-Agent System with Node.js: Orchestrator, Workers and Guardrails | Mohd Zakir Hassan">
+<meta name="twitter:description" content="Mohd Zakir Hassan, a Tech Lead in Kanpur, shows how to build a multi-agent system with Node.js: an orchestrator, specialist worker agents, shared state, step limits and human approval.">
+<meta name="twitter:image" content="https://zakirhassan.github.io/assets/img/photos/mohd-zakir-hassan-tech-lead.jpg">
+<meta name="twitter:image:alt" content="Mohd Zakir Hassan, tech lead and AI engineer from Kanpur, in conversation on a sofa">
+<meta property="article:published_time" content="2026-12-13">
+<meta property="article:author" content="Mohd Zakir Hassan">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BlogPosting",
+  "headline": "Building a Multi-Agent System with Node.js: Orchestrator, Workers and Guardrails",
+  "description": "Mohd Zakir Hassan, a Tech Lead in Kanpur, shows how to build a multi-agent system with Node.js: an orchestrator, specialist worker agents, shared state, step limits and human approval.",
+  "datePublished": "2026-12-13",
+  "dateModified": "2026-12-13T10:00:00+05:30",
+  "mainEntityOfPage": "https://zakirhassan.github.io/blog/building-multi-agent-systems-with-nodejs/",
+  "image": "https://zakirhassan.github.io/assets/img/photos/mohd-zakir-hassan-tech-lead.jpg",
+  "author": {
+    "@type": "Person",
+    "name": "Mohd Zakir Hassan",
+    "url": "https://zakirhassan.github.io/"
+  },
+  "publisher": {
+    "@type": "Person",
+    "name": "Mohd Zakir Hassan",
+    "url": "https://zakirhassan.github.io/"
+  }
+}
+</script>
+<link rel="icon" href="data:,">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/css/styles.css?v=10">
+</head>
+<body>
+<header class="nav is-scrolled" id="nav">
+  <a href="/" class="nav__logo">ZH<span class="dot">.</span></a>
+  <nav class="nav__links" id="navLinks">
+    <a href="/#about">About</a>
+    <a href="/#highlights">Highlights</a>
+    <a href="/#work">Work</a>
+    <a href="/#experience">Experience</a>
+    <a href="/blog/" class="active">Blog</a>
+    <a href="/#contact">Contact</a>
+  </nav>
+  <div class="nav__right">
+    <span class="badge"><span class="badge__dot"></span>Building with AI &amp; React</span>
+    <a class="btn btn--pill" href="/assets/Zakir-Hassan-Resume.pdf" target="_blank" rel="noopener">Resume</a>
+  </div>
+  <button class="nav__burger" id="navBurger" aria-label="Toggle menu"><span></span><span></span><span></span></button>
+</header>
+
+<main class="blog-main">
+  <article class="post">
+    <a href="/blog/" class="post__back">&larr; All posts</a>
+    <h1>Building a Multi-Agent System with Node.js: Orchestrator, Workers and Guardrails</h1>
+    <p class="post__byline">By Mohd Zakir Hassan &middot; Kanpur, India &middot; <time datetime="2026-12-13">13 December 2026</time></p>
+    <figure class="post__figure">
+      <picture><source srcset="/assets/img/photos/mohd-zakir-hassan-tech-lead.webp" type="image/webp"><img src="/assets/img/photos/mohd-zakir-hassan-tech-lead.jpg" alt="Mohd Zakir Hassan, tech lead and AI engineer from Kanpur, in conversation on a sofa" width="860" height="895"></picture>
+    </figure>
+    <div class="post__body">
+      <p>I'm Mohd Zakir Hassan, a Tech Lead in Kanpur, and I build AI agents with Node.js alongside my day job. Once a single agent works, the next question is usually whether several agents should work together. Sometimes yes, often no. This post shows a simple multi-agent design in Node.js: one orchestrator, a few specialist workers, shared state and guardrails. If you haven't built a single agent yet, start with <a href="/blog/building-ai-agents-with-nodejs/">Building AI Agents with Node.js</a>.</p>
+
+      <h2>When one agent is enough</h2>
+      <p>Start with one agent and a handful of tools. Add more agents only when you hit a real problem: the prompt has grown too long to follow, the tool list is so large that the model picks the wrong one, or two jobs need different rules or permissions. More agents mean more cost, more latency and more places to fail, so splitting should earn its keep.</p>
+
+      <h2>The shape: orchestrator and workers</h2>
+      <p>The pattern I reach for is an orchestrator that owns the goal and a small set of workers that each do one job well. The orchestrator plans, hands a task to a worker, reads the result and decides what to do next. Workers never talk to each other directly; everything passes through the orchestrator, which keeps the flow easy to follow and to log.</p>
+      <pre><code>const workers = {
+  researcher: { description: 'Finds and summarises facts', tools: [searchDocs] },
+  writer:     { description: 'Drafts text from given notes', tools: [] },
+  reviewer:   { description: 'Checks a draft against the rules', tools: [checkRules] },
+};</code></pre>
+      <p>Each worker is just the single-agent loop from my earlier post, with its own short system prompt and its own narrow set of tools.</p>
+
+      <h2>The orchestrator loop</h2>
+      <p>The orchestrator treats each worker as a tool it can call. Here <code>callModel</code> stands for whichever model SDK you use, and <code>runWorker</code> runs the single-agent loop for one worker:</p>
+      <pre><code>async function orchestrate(goal, { maxSteps = 10 } = {}) {
+  const state = { goal, notes: [], drafts: [] };
+  const messages = [{ role: 'user', content: goal }];
+
+  for (let step = 0; step &lt; maxSteps; step++) {
+    const reply = await callModel(messages, describeWorkers(workers));
+    messages.push(reply);
+
+    if (!reply.toolCalls?.length) return { answer: reply.content, state };
+
+    for (const call of reply.toolCalls) {
+      const worker = workers[call.name];
+      const result = await runWorker(worker, call.args.task, state);
+      state.notes.push({ worker: call.name, result });
+      messages.push({ role: 'tool', id: call.id, content: JSON.stringify(result) });
+    }
+  }
+  throw new Error('Orchestrator hit the step limit');
+}</code></pre>
+
+      <h2>Keep shared state explicit</h2>
+      <p>Don't let agents share a giant, growing chat history. Keep a small state object (notes, drafts, decisions) and pass each worker only what it needs for its task. Less context is cheaper and also gives the model fewer chances to get confused. It also makes each run easy to inspect afterwards.</p>
+
+      <h2>Give every worker a narrow job and narrow permissions</h2>
+      <p>A researcher should read; it should not send anything. A writer should have no tools at all. Only the step that publishes or sends should have that ability, and it should wait for approval. Narrow permissions are your main safety tool in a multi-agent system, because a mistake in one worker can't spread to actions it was never given.</p>
+
+      <h2>Limits at two levels</h2>
+      <p>Set a step limit on the orchestrator and another on every worker, plus timeouts on tools and an overall budget for model calls per run. Multi-agent systems can multiply cost quickly: ten orchestrator steps that each trigger a six-step worker is sixty model calls. A failed run should be loud and cheap.</p>
+
+      <h2>Human approval for anything public</h2>
+      <p>Let agents draft, and let a person approve anything that posts, pays or sends a message. Make approval an explicit step in the flow, such as <code>requestApproval(draft)</code>, so it can't be skipped by accident.</p>
+
+      <h2>Log every handoff</h2>
+      <p>Give each run an ID and record every orchestrator step, every worker call, and every tool call with inputs and outputs. When the final answer is wrong, the log shows which worker misunderstood or which tool failed. Without it you are guessing, and multi-agent bugs are hard to guess.</p>
+
+      <h2>Handle failure on purpose</h2>
+      <p>Workers will fail. Return a readable error to the orchestrator instead of throwing, so it can retry with a clearer task, pick another worker or stop and report. Make tools that change anything safe to retry, with an idempotency key or a state check, so a repeated call doesn't do the work twice.</p>
+
+      <h2>Test the parts you can test</h2>
+      <p>Test tools, validation, limits and the orchestrator's routing normally. For the model-driven parts, replay saved transcripts to check how the loop handles a fixed sequence of replies, and keep a small set of example goals that you review by hand whenever you change a prompt or add a worker.</p>
+
+      <h2>Start small</h2>
+      <p>Build one orchestrator and two workers for one real task. Add logging and limits first, and only then add a third worker. A small open-source example of agent-style tooling is my npm package <a href="https://www.npmjs.com/package/council-board" target="_blank" rel="noopener">council-board</a>, and the rest of my work is on the <a href="/projects/">projects page</a>. For the bigger picture, read my roadmap on <a href="/blog/ai-engineer-in-kanpur-learn-agentic-ai/">becoming an AI engineer in Kanpur</a>, and there is more about me on the <a href="/ai-engineer-kanpur/">AI engineer in Kanpur</a> page. You can also find me on <a href="https://x.com/BuildWithZakiir" target="_blank" rel="noopener">X</a> and <a href="https://www.linkedin.com/in/mohdzakirhassan" target="_blank" rel="noopener">LinkedIn</a>.</p>
+    </div>
+    <aside class="author-box">
+      <img src="/assets/img/photos/mohd-zakir-hassan-portrait.jpg" alt="Mohd Zakir Hassan, software developer and tech lead from Kanpur" width="72" height="72" loading="lazy">
+      <div>
+        <strong>Mohd Zakir Hassan</strong>
+        <p>Tech Lead at Truminds Software Systems, writing about React, scalable systems and AI from Kanpur, India.</p>
+        <a href="/">More about Mohd Zakir Hassan &rarr;</a> &middot; <a href="/software-developer-kanpur/">Software developer in Kanpur</a>
+      </div>
+    </aside>
+  </article>
+</main>
+<footer class="footer footer--blog">
+  <span>&copy; 2026 Mohd Zakir Hassan</span>
+  <nav class="footer__nav" aria-label="Footer"><a href="/software-developer-kanpur/">About</a><a href="/projects/">Projects</a><a href="/blog/">Blog</a></nav>
+  <div class="social-icons">
+  <a href="https://www.linkedin.com/in/mohdzakirhassan" target="_blank" rel="noopener" aria-label="LinkedIn">in</a>
+  <a href="https://x.com/BuildWithZakiir" target="_blank" rel="noopener" aria-label="X (Twitter)">X</a>
+  <a href="https://www.instagram.com/buildwithzakiir" target="_blank" rel="noopener" aria-label="Instagram — Build With Zakir">ig</a>
+  <a href="https://www.instagram.com/mohd_zakir_hassan" target="_blank" rel="noopener" aria-label="Instagram — personal">ig</a>
+  <a href="https://github.com/Zakirhassan" target="_blank" rel="noopener" aria-label="GitHub">gh</a>
+  <a href="https://dev.to/mohdzakirhassan" target="_blank" rel="noopener" aria-label="DEV Community">dev</a>
+  <a href="https://medium.com/@mohdzakirhassan" target="_blank" rel="noopener" aria-label="Medium">M</a>
+</div>
+  <a href="/" class="footer__top">Home &#8599;</a>
+</footer>
+<script>
+  (function(){var b=document.getElementById('navBurger'),l=document.getElementById('navLinks');
+  if(b&&l)b.addEventListener('click',function(){l.classList.toggle('is-open');});})();
+</script>
+</body>
+</html>
